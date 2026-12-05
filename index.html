@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missão Japão — cartas e carrinhos</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121417);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5d636b,#a3aab3);--line:light-dark(#e3e0d8,#2a2f35);--card:light-dark(#fff,#1a1d21);--land:light-dark(#f1ede3,#1c2024);--red:#d7263d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button{font:inherit;color:inherit}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,a:focus-visible,.row:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.band{padding-bottom:14px}
+h1{font-size:clamp(32px,6vw,50px)}h1 span{color:var(--red)}
+.sub{color:var(--mute);margin:8px 0 0;max-width:60ch}
+.filters{display:grid;gap:10px;margin-top:18px}
+.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+.flabel{font-size:13px;color:var(--mute);font-weight:700;margin:0 0 2px}
+
+.mapband{padding-top:0}
+#map{height:clamp(380px,62vh,620px);border-radius:22px;border:2px solid var(--line);overflow:hidden;background:var(--land);z-index:0}
+.pinI{background:none;border:0}
+.pinI .p{position:relative;width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pinI .p i{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;top:-6px}
+.leaflet-popup-content{margin:14px 16px;font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:#16181b}
+.leaflet-popup-content h3{font-size:19px;margin:0}
+.leaflet-popup-content .jp{color:#5d636b;font-size:13px;margin:2px 0 6px}
+.leaflet-popup-content p{margin:5px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}
+.leaflet-popup-content .tag{border-color:#e3e0d8}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 12px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid #16181b;color:#16181b!important}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff!important}
+.note{font-size:14px;color:var(--mute)}
+.leaflet-popup-content .note{color:#5d636b}
+.banner{margin-top:12px;border-left:4px solid var(--red);background:var(--card);border-radius:12px;padding:12px 14px;display:none}.banner.on{display:block}
+
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:65ch}
+.list{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;width:100%;min-height:56px}
+.row b{display:block}.row small{color:var(--mute);font-size:13px}.row .dots{display:flex;gap:4px;margin-left:auto}
+
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.item .art{background:var(--land);border-radius:14px;height:170px;display:grid;place-items:center;overflow:hidden}
+.item .art svg{height:130px;width:auto}.item .art img{width:100%;height:100%;object-fit:cover}
+.item h3{font-size:22px}.item .jp{font-size:20px;font-weight:700}.item .price{font-weight:700}
+.item ul{margin:0;padding-left:18px;font-size:15px}
+.item .where{display:flex;flex-wrap:wrap;gap:6px}.item .where button{font-size:14px;min-height:40px;padding:6px 12px}
+.item .more{margin-top:auto;padding-top:6px;font-size:14px}.cap{font-size:13px;color:var(--mute)}
+
+.phr{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.ph{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.ph div{flex:1}.ph .ja{font-size:22px;font-weight:700;line-height:1.35}.ph .pt{color:var(--mute);font-size:14px}
+.ph button{min-height:44px;min-width:76px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+footer{font-size:14px;color:var(--mute)}footer ul{padding-left:18px;margin:6px 0 0;columns:2 260px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Missão Japão <span>·</span> cartas e carrinhos</h1>
+  <p class="sub">Onde encontrar packs Pokémon, porta-chaves de carros das máquinas de gashapon, Hot Wheels e Tomica em Tóquio, Kyoto e Hakone. Toca num pin para ver a loja e abri-la no Google Maps.</p>
+  <div class="filters">
+    <div><p class="flabel">Cidade</p><div class="frow" id="cityF" role="group" aria-label="Filtrar por cidade"></div></div>
+    <div><p class="flabel">O que procuras</p><div class="frow" id="catF" role="group" aria-label="Filtrar por produto"></div></div>
+  </div>
+</div></header>
+
+<section class="band mapband"><div class="wrap">
+  <div id="map" aria-label="Mapa interativo das lojas"></div>
+  <div class="banner" id="banner"><b>Hakone é para relaxar.</b> Na zona das termas não há lojas destas, por isso o melhor é comprar em Tóquio ou Kyoto. A exceção é a Pokémon Store das Gotemba Premium Outlets, a que se chega de autocarro desde Hakone.</div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <h2 id="listH">Todas as lojas</h2>
+  <p class="lead" id="listLead"></p>
+  <div class="list" id="list"></div>
+</div></section>
+
+<section class="band" style="background:light-dark(#f4f1ea,#16191c)"><div class="wrap">
+  <h2>O que trazer</h2>
+  <p class="lead">Toca numa loja para a ver no mapa. As fotos reais estão em «Ver fotos».</p>
+  <div class="items" id="items"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Frases para mostrar ao balcão</h2>
+  <p class="lead">Basta mostrar o telemóvel ao funcionário. A maioria das máquinas de gashapon só aceita moedas de ¥100.</p>
+  <div class="phr" id="phr"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Informação verificada em dezembro de 2026. Os horários e as séries de gashapon mudam com frequência.</p>
+  <ul>
+    <li><a href="https://www.tokyotourism.org/pokemon-center-tokyo/">Pokémon Centers de Tóquio</a></li>
+    <li><a href="https://en.itravelblog.net/pokemon-center-kyoto/">Pokémon Center Kyoto</a></li>
+    <li><a href="https://www.pokemon.co.jp/shop/en/store/gotemba">Pokémon Store Gotemba</a></li>
+    <li><a href="https://tokyocheapo.com/living/pokemon-cards-tickets-japan-rules/">Regras de compra de cartas</a></li>
+    <li><a href="https://bandainamco-am.co.jp/en/others/capsule-toy-store/store/ikebukuro/">Gashapon Ikebukuro</a></li>
+    <li><a href="https://bandainamco-am.co.jp/en/others/capsule-toy-store/store/edion_kyoto/">Gashapon Edion Kyoto</a></li>
+    <li><a href="https://tokyocheapo.com/editorial/gashapon-guide/">Preços de gashapon</a></li>
+    <li><a href="https://www.timeout.com/tokyo/shopping/best-places-for-capsule-toys-in-tokyo">Gashapon em Tóquio</a></li>
+    <li><a href="https://www.timeout.com/tokyo/attractions/nissan-crossing">Nissan Crossing</a></li>
+    <li><a href="https://www.kanpai-japan.com/travel-guide/tomica">Onde comprar Tomica</a></li>
+    <li><a href="https://www.insidekyoto.com/yodobashi-camera-kyoto-station">Yodobashi Kyoto</a></li>
+  </ul>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const CATS={pokemon:{n:'Pokémon',c:'#e5303a'},keychain:{n:'Porta-chaves',c:'#f0a500'},hotwheels:{n:'Hot Wheels',c:'#1f6fe0'},tomica:{n:'Tomica',c:'#7a4fd6'},nissan:{n:'Nissan',c:'#3a3f45'}};
+const CITIES={all:'Todas',tokyo:'Tóquio',kyoto:'Kyoto',hakone:'Hakone'};
+const STORES=[
+ {id:'sunshine',city:'tokyo',short:'Sunshine City',name:'Sunshine City (Ikebukuro)',jp:'サンシャインシティ',cats:['pokemon','keychain'],where:'Pokémon Center Mega Tokyo (Alpa, 2.º piso) + Gashapon Department Store e Gashapon Bandai Official Shop (World Import Mart, 3.º piso)',hours:'Gashapon: 10:00–21:00',note:'Melhor paragem: cartas e mais de 3.000 máquinas de gashapon no mesmo edifício. O Pokémon Center reabriu em agosto de 2026.',q:'Sunshine City Ikebukuro',lat:35.7290,lng:139.7190},
+ {id:'pcdx',city:'tokyo',short:'Pokémon Center DX',name:'Pokémon Center Tokyo DX',jp:'ポケモンセンタートウキョーDX',cats:['pokemon'],where:'Nihonbashi Takashimaya S.C., East Building, 5.º piso',hours:'',note:'O maior Pokémon Center de Tóquio, ao lado do Pokémon Café.',q:'Pokemon Center Tokyo DX Nihonbashi',lat:35.6807,lng:139.7737},
+ {id:'pcshibuya',city:'tokyo',short:'Pokémon Center Shibuya',name:'Pokémon Center Shibuya',jp:'ポケモンセンターシブヤ',cats:['pokemon'],where:'Shibuya PARCO, 6.º piso (5 min a pé da estação)',hours:'10:00–21:00',note:'Fica no mesmo edifício da Nintendo Tokyo.',q:'Pokemon Center Shibuya PARCO',lat:35.6620,lng:139.6987},
+ {id:'pcskytree',city:'tokyo',short:'Pokémon Center Skytree',name:'Pokémon Center Skytree Town',jp:'ポケモンセンタースカイツリータウン',cats:['pokemon'],where:'Tokyo Solamachi, East Yard, 4.º piso',hours:'10:00–21:00',note:'Dá para juntar com a visita à Skytree.',q:'Pokemon Center Skytree Town',lat:35.7104,lng:139.8115},
+ {id:'tokyost',city:'tokyo',short:'Estação de Tóquio',name:'Estação de Tóquio — Character Street',jp:'東京キャラクターストリート',cats:['tomica','pokemon'],where:'First Avenue Tokyo Station, piso 1 (dentro da estação)',hours:'',note:'Tem a Tomica Shop e uma Pokémon Store pequena. A Pokémon Store pode não ter cartas.',q:'Tokyo Character Street Tokyo Station',lat:35.6801,lng:139.7683},
+ {id:'kaikan',city:'tokyo',short:'Gachapon Kaikan',name:'Akihabara Gachapon Kaikan',jp:'秋葉原ガチャポン会館',cats:['keychain'],where:'3-15-5 Sotokanda, Akihabara',hours:'',note:'Centenas de máquinas, renovadas a cada poucas semanas.',q:'Akihabara Gachapon Kaikan',lat:35.7021,lng:139.7709},
+ {id:'gboakiba',city:'tokyo',short:'Gashapon Bandai Akiba',name:'Gashapon Bandai Official Shop Akihabara',jp:'ガシャポンバンダイオフィシャルショップ 秋葉原',cats:['keychain'],where:'Akihabara',hours:'',note:'Loja oficial da Bandai, que faz os porta-chaves do GT-R.',q:'Gashapon Bandai Official Shop Akihabara',lat:35.6981,lng:139.7716},
+ {id:'yodoakiba',city:'tokyo',short:'Yodobashi Akiba',name:'Yodobashi Camera Akiba',jp:'ヨドバシAkiba',cats:['hotwheels','tomica'],where:'Ao lado da estação de Akihabara (lado leste). Os brinquedos estão num dos pisos de cima.',hours:'',note:'Loja enorme de eletrónica com secção de miniaturas.',q:'Yodobashi Akiba',lat:35.6990,lng:139.7752},
+ {id:'yamashiroya',city:'tokyo',short:'Yamashiroya',name:'Yamashiroya (Ueno)',jp:'ヤマシロヤ',cats:['hotwheels','tomica','keychain'],where:'Em frente à estação de Ueno, junto à rua Ameyoko',hours:'',note:'Loja de brinquedos com 5 pisos e cerca de 60 máquinas de gashapon à entrada.',q:'Yamashiroya Ueno',lat:35.7105,lng:139.7746},
+ {id:'nissan',city:'tokyo',short:'Nissan Crossing',name:'Nissan Crossing (Ginza)',jp:'ニッサン クロッシング',cats:['nissan','keychain'],where:'Ginza Place, piso 1 e 2',hours:'',note:'Loja oficial da Nissan: porta-chaves e miniaturas do GT-R. A miniatura 1/64 do Skyline GT-R R34 custa ¥2.970. Tem também um simulador do GT-R.',q:'Nissan Crossing Ginza',lat:35.6716,lng:139.7650},
+ {id:'pckyoto',city:'kyoto',short:'Pokémon Center Kyoto',name:'Pokémon Center Kyoto',jp:'ポケモンセンターキョウト',cats:['pokemon'],where:'SUINA Muromachi, 2.º piso, ligado à estação de metro Shijo',hours:'10:00–20:00',note:'Tem produtos exclusivos com o Pikachu de quimono.',q:'Pokemon Center Kyoto SUINA Muromachi',lat:35.0036,lng:135.7586,lab:'b'},
+ {id:'gashakyoto',city:'kyoto',short:'Gashapon Edion',name:'Gashapon Department Store Edion Kyoto Kawaramachi',jp:'ガシャポンのデパート エディオン京都四条河原町',cats:['keychain'],where:'Piso B1, saída 2 da estação Kyoto-Kawaramachi (Hankyu)',hours:'Dias úteis 10:30–21:00 · fins de semana 10:00–21:00',note:'Cerca de 800 máquinas de gashapon.',q:'Gashapon Department Store Edion Kyoto Shijo Kawaramachi',lat:35.0033,lng:135.7700},
+ {id:'yodokyoto',city:'kyoto',short:'Yodobashi Kyoto',name:'Yodobashi Camera Multimedia Kyoto',jp:'ヨドバシカメラ マルチメディア京都',cats:['hotwheels','tomica'],where:'5 min a pé para norte da estação JR de Kyoto (saída central Karasuma)',hours:'9:30–22:00',note:'Tem brinquedos e miniaturas, para além de eletrónica.',q:'Yodobashi Camera Multimedia Kyoto',lat:34.9881,lng:135.7594},
+ {id:'gotemba',city:'hakone',short:'Pokémon Store Gotemba',name:'Pokémon Store Gotemba',jp:'ポケモンストア 御殿場店',cats:['pokemon'],where:'Dentro das Gotemba Premium Outlets. Há autocarro desde Hakone e shuttle gratuito da estação de Gotemba.',hours:'',note:'Loja mais pequena, sobretudo de merchandising. Perguntem se há cartas. A partir dali vê-se o Monte Fuji.',q:'Pokemon Store Gotemba Premium Outlets',lat:35.3083,lng:138.9639}
+];
+const car=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M2 26 L8 16 Q12 10 22 9 L36 8 Q44 8 50 14 L56 19 Q64 20 66 25 V30 H2Z" fill="${c}"/><path d="M14 16 L20 11 H34 L42 16Z" fill="#cfe6ff" opacity=".9"/><circle cx="16" cy="30" r="6" fill="#222"/><circle cx="52" cy="30" r="6" fill="#222"/><circle cx="16" cy="30" r="2.4" fill="#ccc"/><circle cx="52" cy="30" r="2.4" fill="#ccc"/></g>`;
+const ART={
+ pokemon:`<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-10 60 60)"><rect x="22" y="14" width="48" height="94" rx="6" fill="#f7c948"/><path d="M22 22h48M22 100h48" stroke="#fff" stroke-dasharray="3 3" stroke-width="2"/></g><rect x="44" y="10" width="52" height="100" rx="6" fill="#e5303a"/><path d="M44 18h52M44 102h52" stroke="#fff" stroke-dasharray="3 3" stroke-width="2"/><rect x="50" y="26" width="40" height="52" rx="4" fill="#ffe27a"/><path d="M73 32l-12 22h9l-5 18 14-24h-9z" fill="#e5303a"/><text x="70" y="94" font-size="10" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">カード</text></svg>`,
+ keychain:`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 70 A42 42 0 0 0 102 70Z" fill="#f0a500" opacity=".35"/><path d="M18 70 H102" stroke="#f0a500" stroke-width="3"/><circle cx="60" cy="18" r="10" fill="none" stroke="#9aa1a9" stroke-width="4"/><path d="M60 28 v8" stroke="#9aa1a9" stroke-width="4"/><rect x="36" y="36" width="48" height="66" rx="16" fill="#2b2f35"/>${car(41,50,.56,'#e9edf1')}<circle cx="60" cy="84" r="6" fill="#d7263d"/></svg>`,
+ hotwheels:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="10" width="92" height="100" rx="10" fill="#1f6fe0"/><circle cx="60" cy="20" r="5" style="fill:var(--land)"/><rect x="24" y="34" width="72" height="50" rx="12" fill="#fff" opacity=".88"/>${car(26,42,1,'#f0a500')}<rect x="26" y="92" width="68" height="8" rx="4" fill="#fff" opacity=".5"/></svg>`,
+ tomica:`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M20 34 L60 20 L100 34 V96 L60 110 L20 96Z" fill="#7a4fd6"/><path d="M60 20 V110" stroke="#fff" stroke-width="2" opacity=".5"/><rect x="26" y="44" width="68" height="40" rx="6" fill="#fff"/>${car(30,50,.88,'#d7263d')}<text x="60" y="100" font-size="11" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">1/64</text></svg>`,
+ nissan:`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 86 H106 L98 100 H22Z" fill="#9aa1a9"/><rect x="14" y="80" width="92" height="8" rx="2" fill="#c4c9cf"/>${car(18,48,1.25,'#3a3f45')}<text x="60" y="97" font-size="8" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">GT-R R34</text></svg>`
+};
+const PRODUCTS=[
+ {cat:'pokemon',name:'Packs de cartas Pokémon',jp:'ポケモンカード パック',price:'Preço oficial nos Pokémon Center. Nas lojas de cartas de Akihabara costuma ser mais caro.',tips:['As cartas vêm em japonês, o que é normal.','Os sets mais recentes esgotam depressa e algumas lojas limitam a quantidade por pessoa. Um set um pouco mais antigo também serve.','Só dá para comprar ao balcão: as vendas online exigem residência no Japão.'],photos:'https://www.pokemoncenter-online.com/'},
+ {cat:'keychain',name:'Porta-chaves de carros (gashapon)',jp:'GT-R キーホルダー ガチャ',price:'Cerca de ¥300 por cápsula. As premium custam de ¥500 a ¥1.500.',tips:['O favorito é a série da Bandai com 6 chaves do Nissan GT-R. O modelo sai ao calhas.','As séries mudam a cada poucas semanas. Se não houver GT-R, qualquer carro japonês serve (Skyline, Supra, RX-7, Civic).','Última hipótese: as zonas de gashapon dos aeroportos de Narita e Haneda.'],photos:'https://www.ebay.de/itm/376495994866'},
+ {cat:'hotwheels',name:'Hot Wheels — Japan Historics',jp:'ホットウィール',price:'Cerca de ¥1.200–1.300 cada, na série Car Culture.',tips:['Procurar a série Car Culture «Japan Historics», com carros japoneses clássicos.','Também à venda na Bic Camera e na Don Quijote.'],photos:'https://creations.mattel.com/en-jp/products/hot-wheels-car-culture-circuit-legends-hrv86'},
+ {cat:'tomica',name:'Tomica (miniaturas japonesas)',jp:'トミカ',price:'Vendem-se em caixinhas individuais. Há também a gama Tomica Premium, mais detalhada.',tips:['É a marca japonesa de miniaturas, com muitos carros JDM, incluindo o GT-R.','A loja oficial fica na estação de Tóquio.'],photos:'https://www.kanpai-japan.com/travel-guide/tomica'},
+ {cat:'nissan',name:'Miniaturas e porta-chaves Nissan',jp:'日産グッズ',price:'A miniatura 1/64 do Skyline GT-R R34 custa ¥2.970.',tips:['É a prenda garantida, para o caso de o gashapon não ter o GT-R.','A loja tem também roupa e acessórios GT-R e NISMO.'],photos:'https://www3.nissan.co.jp/crossing/en/nissan_boutique'}
+];
+const PHRASES=[
+ ['ポケモンカードのパックはありますか？','Têm packs de cartas Pokémon?'],
+ ['GT-Rのキーホルダーのガチャはありますか？','Têm o gashapon dos porta-chaves do GT-R?'],
+ ['車のガチャはどこですか？','Onde estão as máquinas de gashapon de carros?'],
+ ['ホットウィールはどこですか？','Onde estão as Hot Wheels?'],
+ ['トミカはどこですか？','Onde estão as Tomica?'],
+ ['両替機はどこですか？','Onde há uma máquina para trocar notas por moedas?']
+];
+
+// Para usar fotos reais: põe os ficheiros na pasta "fotos" com estes nomes.
+const PHOTO={pokemon:'fotos/pokemon.jpg',keychain:'fotos/porta-chaves.jpg',hotwheels:'fotos/hot-wheels.jpg',tomica:'fotos/tomica.jpg',nissan:'fotos/nissan.jpg'};
+let city='all',cat='all';
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const gd=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q);
+
+const map=L.map('map',{scrollWheelZoom:true,tap:true}).setView([35.3,137.6],7);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+
+const popup=s=>`<h3>${s.name}</h3><div class="jp">${s.jp}</div><div class="tags">${s.cats.map(k=>`<span class="tag"><span class="dot" style="background:${CATS[k].c}"></span>${CATS[k].n}</span>`).join('')}</div><p><b>Onde:</b> ${s.where}</p>${s.hours?`<p><b>Horário:</b> ${s.hours}</p>`:''}<p class="note">${s.note}</p><div class="btns"><a class="btn pri" href="${gm(s.q)}" target="_blank" rel="noopener">Abrir no Google Maps</a><a class="btn" href="${gd(s.q)}" target="_blank" rel="noopener">Como chegar</a></div>`;
+const MK={};
+STORES.forEach(s=>{
+  const extra=s.cats.slice(1).map((k,i)=>`<i style="background:${CATS[k].c};left:${16+i*9}px"></i>`).join('');
+  const icon=L.divIcon({className:'pinI',html:`<div class="p" style="background:${CATS[s.cats[0]].c}">${extra}</div>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]});
+  MK[s.id]=L.marker([s.lat,s.lng],{icon,title:s.name,keyboard:true}).bindPopup(popup(s),{maxWidth:300,autoPanPadding:[20,20]}).bindTooltip(s.short,{direction:'right',offset:[16,0]});
+});
+
+const shown=()=>STORES.filter(s=>(city==='all'||s.city===city)&&(cat==='all'||s.cats.includes(cat)));
+function refresh(fit){
+  const vis=new Set(shown().map(s=>s.id));
+  STORES.forEach(s=>{const m=MK[s.id];if(vis.has(s.id)){if(!map.hasLayer(m))m.addTo(map)}else if(map.hasLayer(m))map.removeLayer(m)});
+  if(fit){
+    const pts=shown().map(s=>[s.lat,s.lng]);
+    if(city==='hakone')pts.push([35.2326,139.1063],[35.2050,139.0250]);
+    if(pts.length>1)map.flyToBounds(pts,{padding:[50,50],maxZoom:16,duration:.8});
+    else if(pts.length)map.flyTo(pts[0],15,{duration:.8});
+  }
+  document.getElementById('banner').classList.toggle('on',city==='hakone');
+  list();chips();
+}
+function chips(){
+  document.getElementById('cityF').innerHTML=Object.entries(CITIES).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${city===k}">${v}</button>`).join('');
+  document.getElementById('catF').innerHTML=`<button class="chip" data-k="all" aria-pressed="${cat==='all'}">Tudo</button>`+Object.entries(CATS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${cat===k}"><span class="dot" style="background:${v.c}"></span>${v.n}</button>`).join('');
+}
+document.getElementById('cityF').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;city=b.dataset.c;map.closePopup();refresh(true)});
+document.getElementById('catF').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;cat=b.dataset.k;map.closePopup();refresh(true)});
+function list(){
+  const s=shown();
+  document.getElementById('listH').textContent=city==='all'?'Todas as lojas':'Lojas em '+CITIES[city];
+  document.getElementById('listLead').textContent=s.length?`${s.length} ${s.length===1?'loja':'lojas'}${cat==='all'?'':' com '+CATS[cat].n}. Toca numa para a ver no mapa.`:'';
+  document.getElementById('list').innerHTML=s.length?s.map(x=>`<button class="row" data-id="${x.id}"><div><b>${x.name}</b><small>${CITIES[x.city]} · ${x.where.split('.')[0]}</small></div><span class="dots">${x.cats.map(k=>`<span class="dot" title="${CATS[k].n}" style="background:${CATS[k].c}"></span>`).join('')}</span></button>`).join(''):`<p class="note">Não há lojas destas em ${CITIES[city]}. Experimenta outra cidade.</p>`;
+}
+function pick(id){
+  const s=STORES.find(x=>x.id===id);if(!s)return;
+  city=s.city;if(cat!=='all'&&!s.cats.includes(cat))cat='all';
+  refresh(false);
+  document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});
+  map.flyTo([s.lat,s.lng],16,{duration:.8});
+  map.once('moveend',()=>MK[s.id].openPopup());
+}
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
+document.getElementById('items').innerHTML=PRODUCTS.map(p=>{const st=STORES.filter(s=>s.cats.includes(p.cat));return `<article class="item"><div class="art" data-cat="${p.cat}">${ART[p.cat]}</div><div class="tags" style="margin:0"><span class="tag"><span class="dot" style="background:${CATS[p.cat].c}"></span>${CATS[p.cat].n}</span></div><h3>${p.name}</h3><div class="jp" lang="ja">${p.jp}</div><div class="price">${p.price}</div><ul>${p.tips.map(t=>`<li>${t}</li>`).join('')}</ul><div class="cap">Onde encontrar:</div><div class="where">${st.map(s=>`<button class="chip" data-id="${s.id}">${s.short} · ${CITIES[s.city]}</button>`).join('')}</div><a class="more" href="${p.photos}" target="_blank" rel="noopener">Ver fotos →</a></article>`}).join('');
+document.getElementById('items').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id)});
+document.querySelectorAll('.art').forEach(a=>{const img=new Image();img.alt='';img.onload=()=>{a.innerHTML='';a.appendChild(img)};img.src=PHOTO[a.dataset.cat]});
+document.getElementById('phr').innerHTML=PHRASES.map(([j,p])=>`<div class="ph"><div><div class="ja" lang="ja">${j}</div><div class="pt">${p}</div></div><button data-j="${j}">Copiar</button></div>`).join('');
+document.getElementById('phr').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;try{navigator.clipboard.writeText(b.dataset.j).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1500)}).catch(()=>{})}catch(_){}});
+refresh(true);
+}
+</script>
+</body>
+</html>
