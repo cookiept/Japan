@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .items{display:grid;gap:12px}
 .item{background:var(--bg2);border-radius:var(--r-lg);overflow:hidden;display:grid;grid-template-columns:112px 1fr;transition:opacity .25s}
 .item .art{background:transparent;display:grid;place-items:center;min-height:100%}
-.item .art svg{width:92px;height:92px}.item .art img{width:100%;height:100%;object-fit:cover}
+.item .art svg{width:92px;height:92px}.item .art{padding:8px}.item .art img{width:100%;height:100%;max-height:150px;object-fit:contain;border-radius:10px}
 .item .body{padding:14px 16px 14px 14px;display:flex;flex-direction:column;gap:4px}
 .item h3{font-size:17px;line-height:22px;font-weight:600}
 .item .jp{font-size:15px;line-height:20px;color:var(--label2)}
@@ -125,7 +125,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .show{position:fixed;inset:0;z-index:2000;background:var(--bg2);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));text-align:center}
 .show.on{display:flex}
 .show .art{width:min(70vw,280px);aspect-ratio:1;border-radius:24px;background:var(--bg3);display:grid;place-items:center;overflow:hidden}
-.show .art svg{width:70%;height:70%}.show .art img{width:100%;height:100%;object-fit:cover}
+.show .art svg{width:70%;height:70%}.show .art img{width:100%;height:100%;object-fit:contain}
 .show .q{font-size:clamp(28px,8vw,40px);line-height:1.3;font-weight:700}
 .show .pt{font-size:17px;color:var(--label2)}
 .show .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px}
@@ -151,9 +151,9 @@ const ART={
 
 // Fotos reais (opcional): põe os ficheiros na pasta "fotos" com estes nomes.
 const ITEMS=[
- {id:'pokemon',c:'var(--red)',name:'Packs de cartas Pokémon',jp:'ポケモンカード パック',meta:'Preço oficial nos Pokémon Center',alt:'Os sets novos esgotam depressa, por isso qualquer set serve. Só se vendem ao balcão.',q:'ポケモンカードのパックはありますか？',pt:'Têm packs de cartas Pokémon?',photo:'fotos/pokemon.jpg'},
- {id:'keychain',c:'var(--orange)',name:'Porta-chaves Nissan GT-R',jp:'GT-R キーホルダー（ガチャ）',meta:'Cerca de ¥300 por tentativa, em moedas de ¥100',alt:'Sai um modelo ao calhas. Se não houver GT-R, qualquer carro japonês serve. Plano B: a loja Nissan Crossing, em Ginza, vende porta-chaves oficiais.',q:'GT-Rのキーホルダーのガチャはありますか？',pt:'Têm o gashapon dos porta-chaves do GT-R?',photo:'fotos/porta-chaves.jpg'},
- {id:'hotwheels',c:'var(--blue)',name:'Hot Wheels — Japan Historics',jp:'ホットウィール',meta:'Cerca de ¥1.200–1.300 cada',alt:'A série Car Culture «Japan Historics» tem carros japoneses clássicos.',q:'ホットウィールはどこですか？',pt:'Onde estão as Hot Wheels?',photo:'fotos/hot-wheels.jpg'}
+ {id:'pokemon',c:'var(--red)',name:'Packs de cartas Pokémon',jp:'ポケモンカード パック',meta:'Cerca de ¥200 por pack nos Pokémon Center',alt:'Os sets novos esgotam depressa, por isso qualquer set serve. Só se vendem ao balcão.',q:'ポケモンカードのパックはありますか？',pt:'Têm packs de cartas Pokémon?',photo:'fotos/pokemon.jpg|https://www.pokemon-card.com/ex/m6/assets/images/product_pack-f5i4dgqs.png'},
+ {id:'keychain',c:'var(--orange)',name:'Porta-chaves Nissan GT-R',jp:'GT-R キーホルダー（ガチャ）',meta:'¥500 por tentativa, em moedas de ¥100',alt:'Sai um modelo ao calhas. Se não houver GT-R, qualquer carro japonês serve. Plano B: a loja Nissan Crossing, em Ginza, vende porta-chaves oficiais.',q:'GT-Rのキーホルダーのガチャはありますか？',pt:'Têm o gashapon dos porta-chaves do GT-R?',photo:'fotos/porta-chaves.jpg|https://www.inside-games.jp/imgs/zoom/1749365.jpg'},
+ {id:'hotwheels',c:'var(--blue)',name:'Hot Wheels — Japan Historics',jp:'ホットウィール',meta:'Cerca de ¥1.200–1.300 cada',alt:'A série Car Culture «Japan Historics» tem carros japoneses clássicos.',q:'ホットウィールはどこですか？',pt:'Onde estão as Hot Wheels?',photo:'fotos/hot-wheels.jpg|https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/z4xlddjqztwtumhgqnak.jpg'}
 ];
 const CITIES=[['tokyo','Tóquio'],['kyoto','Kyoto'],['hakone','Hakone']];
 const STOPS={
@@ -183,7 +183,7 @@ function renderItems(){
   $('count').textContent=`${n} de ${ITEMS.length} comprados`;
   document.querySelectorAll('#items .art').forEach(loadPhoto);
 }
-function loadPhoto(a){const img=new Image();img.alt='';img.onload=()=>{a.innerHTML='';a.appendChild(img)};img.src=a.dataset.photo}
+function loadPhoto(a){const list=a.dataset.photo.split('|');const tryOne=i=>{if(i>=list.length)return;const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';img.onload=()=>{a.innerHTML='';a.appendChild(img)};img.onerror=()=>tryOne(i+1);img.src=list[i]};tryOne(0)}
 $('items').addEventListener('click',e=>{
   const g=e.target.closest('[data-got]');if(g){got[g.dataset.got]=!got[g.dataset.got];store.set('wtf-got',got);renderItems();return}
   const s=e.target.closest('[data-show]');if(s)show(s.dataset.show);
