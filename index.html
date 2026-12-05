@@ -76,12 +76,21 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .item.got h3{text-decoration:line-through}
 @media (max-width:380px){.item{grid-template-columns:88px 1fr}.item .art svg{width:72px;height:72px}}
 </style>
-<div class="wrap">
+<div class="wrap cols">
   <section class="sec" aria-labelledby="listT">
     <h2 class="sh" id="listT">A lista <small id="count"></small></h2>
     <div class="items" id="items"></div>
-    <p class="foot">Toca em «Mostrar» para virar o ecrã para o funcionário.</p>
+    <p class="foot"><span class="m">Toca</span><span class="d">Clica</span> em «Mostrar» para virar o ecrã para o funcionário.</p>
   </section>
+  <aside class="side">
+  <section class="sec" aria-labelledby="whereT">
+    <h2 class="sh" id="whereT">Onde ir</h2>
+    <div class="seg" id="seg" role="group" aria-label="Cidade"><span class="thumb" id="thumb"></span></div>
+    <div class="mapcard" id="mapcard"><div id="map" aria-label="Mapa das paragens"></div></div>
+    <div id="stops"></div>
+    <p class="foot"><span class="m">Toca</span><span class="d">Clica</span> num número no mapa ou em «Google Maps» para ver o caminho.</p>
+  </section>
+  </aside>
 </div>
 
 <style>
@@ -112,13 +121,6 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .empty b{display:block;font-size:17px;margin-bottom:2px}
 </style>
 <div class="wrap">
-  <section class="sec" aria-labelledby="whereT">
-    <h2 class="sh" id="whereT">Onde ir</h2>
-    <div class="seg" id="seg" role="group" aria-label="Cidade"><span class="thumb" id="thumb"></span></div>
-    <div class="mapcard" id="mapcard"><div id="map" aria-label="Mapa das paragens"></div></div>
-    <div id="stops"></div>
-    <p class="foot">Toca num número no mapa ou em «Google Maps» para ver o caminho.</p>
-  </section>
   <p class="foot" style="padding:40px 16px 48px;text-align:center">Informação verificada em dezembro de 2026. Horários e máquinas de gashapon mudam com frequência.</p>
 </div>
 
@@ -274,5 +276,23 @@ function renderCity(animate){
 renderItems();renderCity(false);
 }
 </script>
+
+<style>
+.d{display:none}
+@media (hover:hover) and (pointer:fine){.m{display:none}.d{display:inline}}
+@media (min-width:1024px){
+ .wrap{max-width:1240px;padding-left:32px;padding-right:32px}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}
+ .side{position:sticky;top:56px}
+ .side .mapcard{height:300px}
+ .packs{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
+ .pk{width:128px}.pk img,.pk .pa{height:120px}
+ .ref{max-width:520px}
+ .large h1{font-size:40px;line-height:46px}
+}
+@media (min-width:1400px){.cols{grid-template-columns:minmax(0,1fr) 460px}.side .mapcard{height:340px}}
+.tbtn,.stop .links a,.seg button{cursor:pointer}
+@media (hover:hover){.tbtn.fill:hover{filter:brightness(1.08)}.tbtn.tint:hover,.stop .links a:hover{background:color-mix(in srgb,var(--blue) 14%,var(--fill))}}
+</style>
 </body>
 </html>
