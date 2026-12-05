@@ -181,19 +181,20 @@ const ITEMS=[
    {name:'Emblema GT-R',jp:'GT-R エンブレム キーホルダー',price:'¥500–550',img:'https://img.bestcarweb.jp/wp-content/uploads/2021/10/10145745/01_GT-R_metal_keyholder_web_ad-500x600.jpg'},
    {name:'Chave Mazda',jp:'マツダ コレクタブルキー',price:'¥500 · Bandai',img:'https://img.toy-people.com/member/174611543044_1200.jpg'}
   ]},
- {id:'hotwheels',c:'var(--blue)',name:'Hot Wheels premium (nada de main line)',jp:'ホットウィール プレミアム',meta:'Cerca de ¥900–990 cada · qualquer um destes 4 carros',alt:'Só as premium: Car Culture, Fast & Furious Premium ou Team Transport. Têm caixa de cartão, chassis em metal e pneus de borracha. As main line, em blister simples, não interessam.',q:'ホットウィールのプレミアム（カーカルチャー）はどこですか？',pt:'Onde estão as Hot Wheels premium (Car Culture)?',photo:'fotos/hot-wheels.jpg|https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/rqcrhgz4snyuabrseht8.jpg',
+ {id:'hotwheels',c:'var(--blue)',name:'Kaido House (Skyline e NSX)',jp:'KAIDO HOUSE × MINI GT',meta:'Cerca de ¥2.700 cada · por ordem de preferência',alt:'Só Kaido House: a caixa diz «KAIDO★HOUSE». Mini GT sem Kaido House, Hot Wheels e Tomica não interessam. Os primeiros são edições antigas ou especiais e podem não aparecer; nesse caso, qualquer Skyline ou NSX da Kaido House serve. Procurar na secção de miniaturas.',q:'KAIDO HOUSEのミニカーはありますか？',pt:'Têm miniaturas da Kaido House?',photo:'fotos/kh-r34-roxo.jpg',
   packs:[
-   {name:'Nissan Skyline (qualquer)',jp:'スカイライン',price:'R32, R33, R34…',img:'https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/rqcrhgz4snyuabrseht8.jpg'},
-   {name:'Toyota Supra (Paul Walker)',jp:'スープラ',price:'Fast & Furious',img:''},
-   {name:'Mazda RX-7',jp:'RX-7',price:'FD ou FC',img:'https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/tuqjkwwhi3ivaj33rrei.jpg'},
-   {name:'Honda Civic Type R',jp:'シビック タイプR',price:'FD2, EK9…',img:'https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/250edc769f985ea46f2a71001c9127ff8c1a3a41.jpg'}
+   {name:'R34 Kaido Works V1 roxo',jp:'#048',price:'Raro',img:'fotos/kh-r34-roxo.jpg'},
+   {name:'R34 Tamiya «The Hornet» V2',jp:'KHMG315',price:'Novo (2026)',img:'fotos/kh-r34-hornet.jpg'},
+   {name:'R34 Kaido Works (caixa preta)',jp:'Edição «Malaysia»',price:'Edição especial',img:'fotos/kh-r34-malaysia.jpg'},
+   {name:'R33 DAI33 V1 prateado',jp:'#097',price:'Raro',img:'fotos/kh-r33-dai33.jpg'},
+   {name:'Honda NSX (qualquer)',jp:'NSX',price:'Ex.: Racing V2 roxo',img:'https://cdn.shopify.com/s/files/1/0585/9095/3628/files/KHMG173.jpg?v=1769013962'}
   ]}
 ];
 const CITIES=[['tokyo','Tóquio'],['kyoto','Kyoto'],['hakone','Hakone']];
 const STOPS={
  tokyo:[
   {name:'Sunshine City, Ikebukuro',has:['pokemon','keychain'],lat:35.7290,lng:139.7190,info:'Pokémon Center Mega Tokyo (2.º piso, Alpa) e Gashapon Department Store, com mais de 3.000 máquinas (3.º piso, World Import Mart). Tudo no mesmo edifício.',links:[['Google Maps','Sunshine City Ikebukuro']]},
-  {name:'Akihabara',has:['keychain','hotwheels'],lat:35.6998,lng:139.7725,info:'Gashapon no Gachapon Kaikan e Hot Wheels na Yodobashi Akiba, a 5 minutos a pé um do outro. Também há lojas de cartas Pokémon, mas mais caras.',links:[['Gachapon Kaikan','Akihabara Gachapon Kaikan'],['Yodobashi Akiba','Yodobashi Akiba']]}
+  {name:'Akihabara',has:['keychain','hotwheels'],lat:35.6998,lng:139.7725,info:'Gashapon no Gachapon Kaikan e miniaturas (Kaido House) na Yodobashi Akiba e nas lojas de hobby à volta, a 5 minutos a pé uns dos outros. Também há lojas de cartas Pokémon, mas mais caras.',links:[['Gachapon Kaikan','Akihabara Gachapon Kaikan'],['Yodobashi Akiba','Yodobashi Akiba']]}
  ],
  kyoto:[
   {name:'Pokémon Center Kyoto',has:['pokemon'],lat:35.0036,lng:135.7586,info:'SUINA Muromachi, 2.º piso, com acesso direto da estação de metro Shijo. Aberto das 10:00 às 20:00.',links:[['Google Maps','Pokemon Center Kyoto SUINA Muromachi']]},
@@ -243,7 +244,7 @@ const map=L.map('map',{zoomControl:false,scrollWheelZoom:false,attributionContro
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const layer=L.layerGroup().addTo(map);
 const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-const short={pokemon:'Pokémon',keychain:'Porta-chaves',hotwheels:'Hot Wheels'};
+const short={pokemon:'Pokémon',keychain:'Porta-chaves',hotwheels:'Kaido House'};
 function renderCity(animate){
   const idx=CITIES.findIndex(c=>c[0]===city);
   $('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===city));
