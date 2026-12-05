@@ -104,7 +104,11 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 @media (prefers-color-scheme:dark){#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.6)}}
 .leaflet-control-attribution{background:var(--material)!important;color:var(--label2)!important;font-size:10px!important}
 .leaflet-control-attribution a{color:var(--label2)!important}
-.num{background:none;border:0}
+.num{background:none;border:0;overflow:visible}
+.num .tag{position:absolute;top:3px;white-space:nowrap;display:flex;align-items:center;gap:4px;background:var(--bg2);color:var(--label);font:600 12px/16px -apple-system,system-ui,sans-serif;padding:3px 8px;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.22);pointer-events:none}
+.num .tag.r{left:36px}.num .tag.l{right:36px}
+.num .tag i{width:7px;height:7px;border-radius:50%;flex:none}
+.num .tag i:first-of-type{margin-left:2px}
 .num div{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;font:700 14px -apple-system,system-ui,sans-serif}
 .stops{background:var(--bg2);border-radius:var(--r);overflow:hidden}
 .stop{padding:14px 16px;display:grid;grid-template-columns:30px 1fr;gap:4px 12px;position:relative}
@@ -196,13 +200,13 @@ const ITEMS=[
 const CITIES=[['tokyo','Tóquio'],['kyoto','Kyoto'],['hakone','Hakone']];
 const STOPS={
  tokyo:[
-  {name:'Sunshine City, Ikebukuro',has:['pokemon','keychain'],lat:35.7290,lng:139.7190,info:'Pokémon Center Mega Tokyo (2.º piso, Alpa) e Gashapon Department Store, com mais de 3.000 máquinas (3.º piso, World Import Mart). Tudo no mesmo edifício.',links:[['Google Maps','Sunshine City Ikebukuro']]},
-  {name:'Akihabara',has:['keychain','hotwheels'],lat:35.6998,lng:139.7725,info:'Gashapon no Gachapon Kaikan e miniaturas (Kaido House) na Yodobashi Akiba e nas lojas de hobby à volta, a 5 minutos a pé uns dos outros. Também há lojas de cartas Pokémon, mas mais caras.',links:[['Gachapon Kaikan','Akihabara Gachapon Kaikan'],['Yodobashi Akiba','Yodobashi Akiba']]}
+  {name:'Sunshine City, Ikebukuro',tag:'Sunshine City',side:'r',has:['pokemon','keychain'],lat:35.7290,lng:139.7190,info:'Pokémon Center Mega Tokyo (2.º piso, Alpa) e Gashapon Department Store, com mais de 3.000 máquinas (3.º piso, World Import Mart). Tudo no mesmo edifício.',links:[['Google Maps','Sunshine City Ikebukuro']]},
+  {name:'Akihabara',tag:'Akihabara',side:'r',has:['keychain','hotwheels'],lat:35.6998,lng:139.7725,info:'Gashapon no Gachapon Kaikan e miniaturas (Kaido House) na Yodobashi Akiba e nas lojas de hobby à volta, a 5 minutos a pé uns dos outros. Também há lojas de cartas Pokémon, mas mais caras.',links:[['Gachapon Kaikan','Akihabara Gachapon Kaikan'],['Yodobashi Akiba','Yodobashi Akiba']]}
  ],
  kyoto:[
-  {name:'Pokémon Center Kyoto',has:['pokemon'],lat:35.0036,lng:135.7586,info:'SUINA Muromachi, 2.º piso, com acesso direto da estação de metro Shijo. Aberto das 10:00 às 20:00.',links:[['Google Maps','Pokemon Center Kyoto SUINA Muromachi']]},
-  {name:'Gashapon Department Store',has:['keychain'],lat:35.0033,lng:135.7700,info:'Cerca de 800 máquinas no piso B1, na saída 2 da estação Kyoto-Kawaramachi. Aberto das 10:00 às 21:00 (dias úteis desde as 10:30).',links:[['Google Maps','Gashapon Department Store Edion Kyoto Shijo Kawaramachi']]},
-  {name:'Yodobashi Camera Kyoto',has:['hotwheels'],lat:34.9881,lng:135.7594,info:'A 5 minutos a pé da estação JR de Kyoto. Aberto das 9:30 às 22:00.',links:[['Google Maps','Yodobashi Camera Multimedia Kyoto']]}
+  {name:'Pokémon Center Kyoto',tag:'Pokémon Center',side:'l',has:['pokemon'],lat:35.0036,lng:135.7586,info:'SUINA Muromachi, 2.º piso, com acesso direto da estação de metro Shijo. Aberto das 10:00 às 20:00.',links:[['Google Maps','Pokemon Center Kyoto SUINA Muromachi']]},
+  {name:'Gashapon Department Store',tag:'Gashapon Store',side:'r',has:['keychain'],lat:35.0033,lng:135.7700,info:'Cerca de 800 máquinas no piso B1, na saída 2 da estação Kyoto-Kawaramachi. Aberto das 10:00 às 21:00 (dias úteis desde as 10:30).',links:[['Google Maps','Gashapon Department Store Edion Kyoto Shijo Kawaramachi']]},
+  {name:'Yodobashi Camera Kyoto',tag:'Yodobashi',side:'r',has:['hotwheels'],lat:34.9881,lng:135.7594,info:'A 5 minutos a pé da estação JR de Kyoto. Aberto das 9:30 às 22:00.',links:[['Google Maps','Yodobashi Camera Multimedia Kyoto']]}
  ],
  hakone:[]
 };
@@ -262,12 +266,12 @@ function renderCity(animate){
   }
   layer.clearLayers();
   stops.forEach((s,n)=>{
-    const icon=L.divIcon({className:'num',html:`<div>${n+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+    const icon=L.divIcon({className:'num',html:`<div>${n+1}</div><span class="tag ${s.side||'r'}">${s.tag||s.name}${s.has.map(h=>`<i style="background:${ITEM[h].c}"></i>`).join('')}</span>`,iconSize:[30,30],iconAnchor:[15,15]});
     L.marker([s.lat,s.lng],{icon,title:s.name,keyboard:true}).on('click',()=>window.open(gm(s.links[0][1]),'_blank','noopener')).addTo(layer);
   });
   const pts=stops.map(s=>[s.lat,s.lng]);
   map.invalidateSize();
-  const o={padding:[40,40],maxZoom:15};
+  const o={padding:[120,44],maxZoom:15};
   animate?map.flyToBounds(pts,{...o,duration:.6}):map.fitBounds(pts,o);
   $('stops').innerHTML='<div class="stops">'+stops.map((s,n)=>`<div class="stop"><span class="n" aria-hidden="true">${n+1}</span><h3>${s.name}</h3><div class="has">${s.has.map(h=>`<span class="pill"><span class="sw" style="background:${ITEM[h].c}"></span>${short[h]}</span>`).join('')}</div><p>${s.info}</p><div class="links">${s.links.map(([l,q])=>`<a href="${gm(q)}" target="_blank" rel="noopener">${l} ›</a>`).join('')}</div></div>`).join('')+'</div>';
 }
