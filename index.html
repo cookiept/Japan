@@ -71,6 +71,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .tbtn.fill{background:var(--blue);color:#fff}
 .tbtn.tint{background:var(--fill);color:var(--blue)}
 .tbtn.done{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.item.wide{grid-template-columns:1fr}.item.wide .art{display:none}.item.wide .body{padding-left:16px}
 .item.got{opacity:.55}
 .item.got h3{text-decoration:line-through}
 @media (max-width:380px){.item{grid-template-columns:88px 1fr}.item .art svg{width:72px;height:72px}}
@@ -129,10 +130,24 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .show .q{font-size:clamp(28px,8vw,40px);line-height:1.3;font-weight:700}
 .show .pt{font-size:17px;color:var(--label2)}
 .show .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px}
+
+.packs{display:flex;gap:8px;overflow-x:auto;margin:8px -16px 0 0;padding:0 16px 4px 0;scrollbar-width:none}
+.packs::-webkit-scrollbar{display:none}
+.pk{flex:none;width:96px;margin:0;position:relative;background:var(--bg3);border-radius:12px;padding:8px 6px 8px;text-align:center}
+.pk img{width:100%;height:96px;object-fit:contain;display:block}
+.pk .rk{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pk figcaption{display:flex;flex-direction:column;font-size:11px;line-height:14px;margin-top:4px;color:var(--label2)}
+.pk figcaption b{color:var(--label);font-weight:600;font-size:12px}
+.spacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(88vw,420px)}
+.spacks figure{margin:0;background:var(--bg3);border-radius:16px;padding:10px}
+.spacks img{width:100%;height:min(22vh,160px);object-fit:contain;display:block}
+.spacks figcaption{font-size:15px;font-weight:700;margin-top:6px}
+.show{gap:14px;overflow-y:auto}
 </style>
 <div class="show" id="show" role="dialog" aria-modal="true" aria-label="Mostrar ao funcionário">
   <button class="tbtn tint x" id="showX">Fechar</button>
   <div class="art" id="showArt"></div>
+  <div class="spacks" id="showPacks"></div>
   <div class="q jpf" lang="ja" id="showQ"></div>
   <div class="pt" id="showPt"></div>
 </div>
@@ -151,7 +166,13 @@ const ART={
 
 // Fotos reais (opcional): põe os ficheiros na pasta "fotos" com estes nomes.
 const ITEMS=[
- {id:'pokemon',c:'var(--red)',name:'Packs de cartas Pokémon',jp:'ポケモンカード パック',meta:'Cerca de ¥200 por pack nos Pokémon Center',alt:'Os sets novos esgotam depressa, por isso qualquer set serve. Só se vendem ao balcão.',q:'ポケモンカードのパックはありますか？',pt:'Têm packs de cartas Pokémon?',photo:'fotos/pokemon.jpg|https://www.pokemon-card.com/ex/m6/assets/images/product_pack-f5i4dgqs.png'},
+ {id:'pokemon',c:'var(--red)',name:'Packs de cartas Pokémon',jp:'ポケモンカード 拡張パック',meta:'¥180–360 por pack · por ordem de preferência',alt:'Qualquer um destes serve. O 30th CELEBRATION é o mais difícil de encontrar. Só se vendem ao balcão.',q:'このパックはありますか？',pt:'Têm algum destes packs?',photo:'fotos/pokemon.jpg|https://www.pokemon-card.com/ex/m6/assets/images/product_pack-f5i4dgqs.png',
+  packs:[
+   {name:'Storm Emeralda',jp:'ストームエメラルダ',price:'¥200',img:'https://www.pokemon-card.com/ex/m6/assets/images/product_pack-f5i4dgqs.png'},
+   {name:'Abyss Eye',jp:'アビスアイ',price:'¥200',img:'https://www.pokemon-card.com/ex/m5/assets/images/product_pack-fid5o1xq.png'},
+   {name:'Ninja Spinner',jp:'ニンジャスピナー',price:'¥180',img:'https://www.pokemon-card.com/ex/m4/assets/images/product-img-01-4gmgu.png'},
+   {name:'30th CELEBRATION',jp:'30th CELEBRATION',price:'¥360',img:'https://www.30th.pokemon-card.com/images/m6a/m6a_pillow_4f272152.webp'}
+  ]},
  {id:'keychain',c:'var(--orange)',name:'Porta-chaves Nissan GT-R',jp:'GT-R キーホルダー（ガチャ）',meta:'¥500 por tentativa, em moedas de ¥100',alt:'Sai um modelo ao calhas. Se não houver GT-R, qualquer carro japonês serve. Plano B: a loja Nissan Crossing, em Ginza, vende porta-chaves oficiais.',q:'GT-Rのキーホルダーのガチャはありますか？',pt:'Têm o gashapon dos porta-chaves do GT-R?',photo:'fotos/porta-chaves.jpg|https://www.inside-games.jp/imgs/zoom/1749365.jpg'},
  {id:'hotwheels',c:'var(--blue)',name:'Hot Wheels — Japan Historics',jp:'ホットウィール',meta:'Cerca de ¥1.200–1.300 cada',alt:'A série Car Culture «Japan Historics» tem carros japoneses clássicos.',q:'ホットウィールはどこですか？',pt:'Onde estão as Hot Wheels?',photo:'fotos/hot-wheels.jpg|https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/z4xlddjqztwtumhgqnak.jpg'}
 ];
@@ -178,7 +199,7 @@ const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('scrolled'
 
 // Shopping list
 function renderItems(){
-  $('items').innerHTML=ITEMS.map(i=>`<article class="item${got[i.id]?' got':''}"><div class="art" data-photo="${i.photo}" data-id="${i.id}">${ART[i.id]}</div><div class="body"><h3>${i.name}</h3><div class="jp jpf" lang="ja">${i.jp}</div><div class="meta">${i.meta}</div><div class="alt">${i.alt}</div><div class="row"><button class="tbtn fill" data-show="${i.id}">Mostrar</button><button class="tbtn ${got[i.id]?'done':'tint'}" data-got="${i.id}" aria-pressed="${!!got[i.id]}">${got[i.id]?'✓ Comprado':'Já comprei'}</button></div></div></article>`).join('');
+  $('items').innerHTML=ITEMS.map(i=>`<article class="item${got[i.id]?' got':''}${i.packs?' wide':''}"><div class="art" data-photo="${i.photo}" data-id="${i.id}">${ART[i.id]}</div><div class="body"><h3>${i.name}</h3><div class="jp jpf" lang="ja">${i.jp}</div><div class="meta">${i.meta}</div><div class="alt">${i.alt}</div>${i.packs?`<div class="packs">${i.packs.map((p,n)=>`<figure class="pk"><span class="rk">${n+1}</span><img src="${p.img}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption><b>${p.name}</b><span class="jpf" lang="ja">${p.jp}</span><span>${p.price}</span></figcaption></figure>`).join('')}</div>`:''}<div class="row"><button class="tbtn fill" data-show="${i.id}">Mostrar</button><button class="tbtn ${got[i.id]?'done':'tint'}" data-got="${i.id}" aria-pressed="${!!got[i.id]}">${got[i.id]?'✓ Comprado':'Já comprei'}</button></div></div></article>`).join('');
   const n=ITEMS.filter(i=>got[i.id]).length;
   $('count').textContent=`${n} de ${ITEMS.length} comprados`;
   document.querySelectorAll('#items .art').forEach(loadPhoto);
@@ -195,6 +216,8 @@ function show(id){
   const i=ITEMS.find(x=>x.id===id);lastFocus=document.activeElement;
   const a=$('showArt');a.dataset.photo=i.photo;a.innerHTML=ART[i.id];loadPhoto(a);
   $('showQ').textContent=i.q;$('showPt').textContent=i.pt;
+  $('showPacks').innerHTML=i.packs?i.packs.map(p=>`<figure><img src="${p.img}" alt="" referrerpolicy="no-referrer"><figcaption class="jpf" lang="ja">${p.jp}</figcaption></figure>`).join(''):'';
+  a.style.display=i.packs?'none':'';$('showPacks').style.display=i.packs?'':'none';
   $('show').classList.add('on');document.body.style.overflow='hidden';$('showX').focus();
 }
 function hide(){$('show').classList.remove('on');document.body.style.overflow='';lastFocus&&lastFocus.focus()}
