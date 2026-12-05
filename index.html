@@ -135,6 +135,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .packs::-webkit-scrollbar{display:none}
 .pk{flex:none;width:96px;margin:0;position:relative;background:var(--bg3);border-radius:12px;padding:8px 6px 8px;text-align:center}
 .pk img{width:100%;height:96px;object-fit:contain;display:block}
+.pk .pa,.spacks .pa{height:96px;display:grid;place-items:center}.pa svg{height:80%;width:auto}
+.spacks .pa{height:min(22vh,160px)}
 .pk .rk{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .pk figcaption{display:flex;flex-direction:column;font-size:11px;line-height:14px;margin-top:4px;color:var(--label2)}
 .pk figcaption b{color:var(--label);font-weight:600;font-size:12px}
@@ -179,7 +181,13 @@ const ITEMS=[
    {name:'Emblema GT-R',jp:'GT-R エンブレム キーホルダー',price:'¥500–550',img:'https://img.bestcarweb.jp/wp-content/uploads/2021/10/10145745/01_GT-R_metal_keyholder_web_ad-500x600.jpg'},
    {name:'Chave Mazda',jp:'マツダ コレクタブルキー',price:'¥500 · Bandai',img:'https://img.toy-people.com/member/174611543044_1200.jpg'}
   ]},
- {id:'hotwheels',c:'var(--blue)',name:'Hot Wheels — Japan Historics',jp:'ホットウィール',meta:'Cerca de ¥1.200–1.300 cada',alt:'A série Car Culture «Japan Historics» tem carros japoneses clássicos.',q:'ホットウィールはどこですか？',pt:'Onde estão as Hot Wheels?',photo:'fotos/hot-wheels.jpg|https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/z4xlddjqztwtumhgqnak.jpg'}
+ {id:'hotwheels',c:'var(--blue)',name:'Hot Wheels premium (nada de main line)',jp:'ホットウィール プレミアム',meta:'Cerca de ¥900–990 cada · qualquer um destes 4 carros',alt:'Só as premium: Car Culture, Fast & Furious Premium ou Team Transport. Têm caixa de cartão, chassis em metal e pneus de borracha. As main line, em blister simples, não interessam.',q:'ホットウィールのプレミアム（カーカルチャー）はどこですか？',pt:'Onde estão as Hot Wheels premium (Car Culture)?',photo:'fotos/hot-wheels.jpg|https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/rqcrhgz4snyuabrseht8.jpg',
+  packs:[
+   {name:'Nissan Skyline (qualquer)',jp:'スカイライン',price:'R32, R33, R34…',img:'https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/rqcrhgz4snyuabrseht8.jpg'},
+   {name:'Toyota Supra (Paul Walker)',jp:'スープラ',price:'Fast & Furious',img:''},
+   {name:'Mazda RX-7',jp:'RX-7',price:'FD ou FC',img:'https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/tuqjkwwhi3ivaj33rrei.jpg'},
+   {name:'Honda Civic Type R',jp:'シビック タイプR',price:'FD2, EK9…',img:'https://images.mattel.net/image/upload/c_scale,w_800/creations-us-prod/files/250edc769f985ea46f2a71001c9127ff8c1a3a41.jpg'}
+  ]}
 ];
 const CITIES=[['tokyo','Tóquio'],['kyoto','Kyoto'],['hakone','Hakone']];
 const STOPS={
@@ -204,7 +212,7 @@ const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('scrolled'
 
 // Shopping list
 function renderItems(){
-  $('items').innerHTML=ITEMS.map(i=>`<article class="item${got[i.id]?' got':''}${i.packs?' wide':''}"><div class="art" data-photo="${i.photo}" data-id="${i.id}">${ART[i.id]}</div><div class="body"><h3>${i.name}</h3><div class="jp jpf" lang="ja">${i.jp}</div><div class="meta">${i.meta}</div><div class="alt">${i.alt}</div>${i.packs?`<div class="packs">${i.packs.map((p,n)=>`<figure class="pk"><span class="rk">${n+1}</span><img src="${p.img}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility='hidden'"><figcaption><b>${p.name}</b><span class="jpf" lang="ja">${p.jp}</span><span>${p.price}</span></figcaption></figure>`).join('')}</div>`:''}<div class="row"><button class="tbtn fill" data-show="${i.id}">Mostrar</button><button class="tbtn ${got[i.id]?'done':'tint'}" data-got="${i.id}" aria-pressed="${!!got[i.id]}">${got[i.id]?'✓ Comprado':'Já comprei'}</button></div></div></article>`).join('');
+  $('items').innerHTML=ITEMS.map(i=>`<article class="item${got[i.id]?' got':''}${i.packs?' wide':''}"><div class="art" data-photo="${i.photo}" data-id="${i.id}">${ART[i.id]}</div><div class="body"><h3>${i.name}</h3><div class="jp jpf" lang="ja">${i.jp}</div><div class="meta">${i.meta}</div><div class="alt">${i.alt}</div>${i.packs?`<div class="packs">${i.packs.map((p,n)=>`<figure class="pk"><span class="rk">${n+1}</span>${p.img?`<img src="${p.img}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div class="pa">${ART[i.id]}</div>`}<figcaption><b>${p.name}</b><span class="jpf" lang="ja">${p.jp}</span><span>${p.price}</span></figcaption></figure>`).join('')}</div>`:''}<div class="row"><button class="tbtn fill" data-show="${i.id}">Mostrar</button><button class="tbtn ${got[i.id]?'done':'tint'}" data-got="${i.id}" aria-pressed="${!!got[i.id]}">${got[i.id]?'✓ Comprado':'Já comprei'}</button></div></div></article>`).join('');
   const n=ITEMS.filter(i=>got[i.id]).length;
   $('count').textContent=`${n} de ${ITEMS.length} comprados`;
   document.querySelectorAll('#items .art').forEach(loadPhoto);
@@ -221,7 +229,7 @@ function show(id){
   const i=ITEMS.find(x=>x.id===id);lastFocus=document.activeElement;
   const a=$('showArt');a.dataset.photo=i.photo;a.innerHTML=ART[i.id];loadPhoto(a);
   $('showQ').textContent=i.q;$('showPt').textContent=i.pt;
-  $('showPacks').innerHTML=i.packs?i.packs.map(p=>`<figure><img src="${p.img}" alt="" referrerpolicy="no-referrer"><figcaption class="jpf" lang="ja">${p.jp}</figcaption></figure>`).join(''):'';
+  $('showPacks').innerHTML=i.packs?i.packs.map(p=>`<figure>${p.img?`<img src="${p.img}" alt="" referrerpolicy="no-referrer">`:`<div class="pa">${ART[i.id]}</div>`}<figcaption class="jpf" lang="ja">${p.jp}</figcaption></figure>`).join(''):'';
   a.style.display=i.packs?'none':'';$('showPacks').style.display=i.packs?'':'none';
   $('show').classList.add('on');document.body.style.overflow='hidden';$('showX').focus();
 }
