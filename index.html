@@ -131,6 +131,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
 .show .pt{font-size:17px;color:var(--label2)}
 .show .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px}
 
+.ref{margin:10px 0 4px}.ref img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:var(--bg3)}.ref figcaption{font-size:13px;line-height:18px;color:var(--label2);margin-top:6px}
 .packs{display:flex;gap:8px;overflow-x:auto;margin:8px -16px 0 0;padding:0 16px 4px 0;scrollbar-width:none}
 .packs::-webkit-scrollbar{display:none}
 .pk{flex:none;width:96px;margin:0;position:relative;background:var(--bg3);border-radius:12px;padding:8px 6px 8px;text-align:center}
@@ -175,7 +176,8 @@ const ITEMS=[
    {name:'Abyss Eye',jp:'アビスアイ',price:'¥200',img:'https://www.pokemon-card.com/ex/m5/assets/images/product_pack-fid5o1xq.png'},
    {name:'Ninja Spinner',jp:'ニンジャスピナー',price:'¥180',img:'https://www.pokemon-card.com/ex/m4/assets/images/product-img-01-4gmgu.png'}
   ]},
- {id:'keychain',c:'var(--orange)',name:'Gashapon de carros: chaves e emblema',jp:'車のキーホルダー（ガチャ）',meta:'Cerca de ¥500 por tentativa, em moedas de ¥100',alt:'Uma de cada. Sai um modelo ao calhas, e qualquer um serve. A chave GT-R voltou às máquinas em julho de 2026. O emblema e a chave Mazda são de séries mais antigas e podem ser difíceis de encontrar. Plano B: a loja Nissan Crossing, em Ginza, vende porta-chaves oficiais.',q:'このキーホルダーのガチャはありますか？',pt:'Têm o gashapon destes porta-chaves?',photo:'fotos/porta-chaves.jpg|https://www.inside-games.jp/imgs/zoom/1749365.jpg',
+ {id:'keychain',c:'var(--orange)',name:'Gashapon de carros: chaves e emblema',jp:'車のキーホルダー（ガチャ）',meta:'Cerca de ¥500 por tentativa, em moedas de ¥100',alt:'Uma de cada. Sai um modelo ao calhas, e qualquer um serve. A chave GT-R voltou em novembro de 2026, mas só nas lojas oficiais Gashapon Bandai: há uma dentro da Gashapon Department Store, em Sunshine City. O emblema e a chave Mazda são de séries mais antigas e podem ser difíceis de encontrar. Plano B: a loja Nissan Crossing, em Ginza, vende porta-chaves oficiais.',q:'このキーホルダーのガチャはありますか？',pt:'Têm o gashapon destes porta-chaves?',photo:'fotos/porta-chaves.jpg|https://www.inside-games.jp/imgs/zoom/1749365.jpg',
+  ref:{img:'https://img.toy-people.com/member/161376877148.jpg|https://img.toy-people.com/member/161376877129.jpg',cap:'As máquinas são assim: filas de máquinas, cada uma com um cartão à frente que mostra o que sai. Procurar o cartão com as chaves ou os emblemas GT-R.'},
   packs:[
    {name:'Chave GT-R',jp:'歴代GT-R コレクタブルキー',price:'¥500 · Bandai',img:'https://www.inside-games.jp/imgs/zoom/1749365.jpg'},
    {name:'Emblema GT-R',jp:'GT-R エンブレム キーホルダー',price:'¥500–550',img:'https://img.bestcarweb.jp/wp-content/uploads/2021/10/10145745/01_GT-R_metal_keyholder_web_ad-500x600.jpg'},
@@ -185,7 +187,6 @@ const ITEMS=[
   packs:[
    {name:'R34 Kaido Works V1 roxo',jp:'#048',price:'Raro',img:'fotos/kh-r34-roxo.jpg'},
    {name:'R34 Tamiya «The Hornet» V2',jp:'KHMG315',price:'Novo (2026)',img:'fotos/kh-r34-hornet.jpg'},
-   {name:'R34 Kaido Works (caixa preta)',jp:'Edição «Malaysia»',price:'Edição especial',img:'fotos/kh-r34-malaysia.jpg'},
    {name:'R33 DAI33 V1 prateado',jp:'#097',price:'Raro',img:'fotos/kh-r33-dai33.jpg'},
    {name:'NSX Evasive V2 azul',jp:'KHMG137',price:'Abre a tampa do motor',img:'https://www.hobbyco.com.au/cdn/shop/files/164-honda-nsx-evasive-v2-kaido-house-x-mini-gt.jpg?v=1788712049&width=600'},
    {name:'NSX Kaido Works V2 branco',jp:'KHMG148',price:'Abre a tampa do motor',img:'https://www.hobbyco.com.au/cdn/shop/files/164-honda-nsx-na1-kaido-works-v2-kaido-house-x-mini-gt.jpg?v=1788712055&width=600'}
@@ -214,11 +215,13 @@ const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('scrolled'
 
 // Shopping list
 function renderItems(){
-  $('items').innerHTML=ITEMS.map(i=>`<article class="item${got[i.id]?' got':''}${i.packs?' wide':''}"><div class="art" data-photo="${i.photo}" data-id="${i.id}">${ART[i.id]}</div><div class="body"><h3>${i.name}</h3><div class="jp jpf" lang="ja">${i.jp}</div><div class="meta">${i.meta}</div><div class="alt">${i.alt}</div>${i.packs?`<div class="packs">${i.packs.map((p,n)=>`<figure class="pk"><span class="rk">${n+1}</span>${p.img?`<img src="${p.img}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div class="pa">${ART[i.id]}</div>`}<figcaption><b>${p.name}</b><span class="jpf" lang="ja">${p.jp}</span><span>${p.price}</span></figcaption></figure>`).join('')}</div>`:''}<div class="row"><button class="tbtn fill" data-show="${i.id}">Mostrar</button><button class="tbtn ${got[i.id]?'done':'tint'}" data-got="${i.id}" aria-pressed="${!!got[i.id]}">${got[i.id]?'✓ Comprado':'Já comprei'}</button></div></div></article>`).join('');
+  $('items').innerHTML=ITEMS.map(i=>`<article class="item${got[i.id]?' got':''}${i.packs?' wide':''}"><div class="art" data-photo="${i.photo}" data-id="${i.id}">${ART[i.id]}</div><div class="body"><h3>${i.name}</h3><div class="jp jpf" lang="ja">${i.jp}</div><div class="meta">${i.meta}</div><div class="alt">${i.alt}</div>${i.ref?`<figure class="ref"><img data-src="${i.ref.img}" alt="Máquinas de gashapon" referrerpolicy="no-referrer"><figcaption>${i.ref.cap}</figcaption></figure>`:''}${i.packs?`<div class="packs">${i.packs.map((p,n)=>`<figure class="pk"><span class="rk">${n+1}</span>${p.img?`<img src="${p.img}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div class="pa">${ART[i.id]}</div>`}<figcaption><b>${p.name}</b><span class="jpf" lang="ja">${p.jp}</span><span>${p.price}</span></figcaption></figure>`).join('')}</div>`:''}<div class="row"><button class="tbtn fill" data-show="${i.id}">Mostrar</button><button class="tbtn ${got[i.id]?'done':'tint'}" data-got="${i.id}" aria-pressed="${!!got[i.id]}">${got[i.id]?'✓ Comprado':'Já comprei'}</button></div></div></article>`).join('');
   const n=ITEMS.filter(i=>got[i.id]).length;
   $('count').textContent=`${n} de ${ITEMS.length} comprados`;
   document.querySelectorAll('#items .art').forEach(loadPhoto);
+  loadRef();
 }
+function loadRef(){document.querySelectorAll('.ref img[data-src]').forEach(im=>{const l=im.dataset.src.split('|');let k=0;im.onerror=()=>{k++;if(k<l.length)im.src=l[k];else im.parentNode.remove()};im.src=l[0];im.removeAttribute('data-src')})}
 function loadPhoto(a){const list=a.dataset.photo.split('|');const tryOne=i=>{if(i>=list.length)return;const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';img.onload=()=>{a.innerHTML='';a.appendChild(img)};img.onerror=()=>tryOne(i+1);img.src=list[i]};tryOne(0)}
 $('items').addEventListener('click',e=>{
   const g=e.target.closest('[data-got]');if(g){got[g.dataset.got]=!got[g.dataset.got];store.set('wtf-got',got);renderItems();return}
